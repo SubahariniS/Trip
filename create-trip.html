@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create New Trip — TripVault Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/create-trip.css">
+</head>
+<body>
+
+<!-- Ambient aurora background -->
+<div class="aurora" aria-hidden="true">
+  <span class="orb orb-blue"></span>
+  <span class="orb orb-purple"></span>
+  <span class="orb orb-pink"></span>
+  <div class="grid-overlay"></div>
+</div>
+
+<header class="pv-header">
+  <div class="pv-header-inner">
+    <a href="trips.html" class="pv-logo"><span class="pv-logo-mark">✦</span> TripVault <span class="pv-logo-tag">Premium</span></a>
+    <a href="trips.html" class="pv-back">← Back to Trips</a>
+  </div>
+</header>
+
+<main class="pv-main">
+  <section class="pv-hero">
+    <p class="pv-eyebrow">Trip Vault · Memory Engine</p>
+    <h1 class="pv-title">Every journey deserves <span class="grad-text">a beautiful record.</span></h1>
+    <p class="pv-subtitle">Capture the places, the people, the weather, the food, the cost, the feeling — all in one living trip archive.</p>
+    <button id="open-create-modal" class="btn-glow">
+      <span class="btn-glow-icon">+</span> Create New Trip
+    </button>
+  </section>
+
+  <section class="pv-dashboard">
+    <div class="pv-dashboard-head">
+      <h2>Your Trip Archive</h2>
+      <span id="trip-count-pill" class="count-pill">0 trips</span>
+    </div>
+    <div id="trip-grid" class="trip-grid"></div>
+    <div id="empty-state" class="empty-state">
+      <div class="empty-icon">🪐</div>
+      <h3>No trips logged yet</h3>
+      <p>Your archive is a blank map. Create your first trip to begin.</p>
+      <button class="btn-glow btn-glow-sm open-create-modal">+ Create First Trip</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ CREATE / EDIT TRIP MODAL ============ -->
+<div id="trip-modal" class="modal-backdrop">
+  <div class="modal-shell">
+
+    <!-- left rail: stepper -->
+    <aside class="stepper-rail">
+      <div class="stepper-brand">✦ New Trip</div>
+      <ol id="stepper-list" class="stepper-list">
+        <li data-step="1" class="step-item active"><span class="step-ico">📍</span><span>Trip Info</span></li>
+        <li data-step="2" class="step-item"><span class="step-ico">📅</span><span>Travel &amp; Travelers</span></li>
+        <li data-step="3" class="step-item"><span class="step-ico">🌤</span><span>Weather &amp; Ratings</span></li>
+        <li data-step="4" class="step-item"><span class="step-ico">🍽</span><span>Food &amp; Stay</span></li>
+        <li data-step="5" class="step-item"><span class="step-ico">💰</span><span>Expenses &amp; Journal</span></li>
+        <li data-step="6" class="step-item"><span class="step-ico">🎵</span><span>Memories &amp; AI</span></li>
+      </ol>
+      <div class="stepper-progress-wrap">
+        <div class="stepper-progress-bar"><div id="stepper-progress-fill" class="stepper-progress-fill"></div></div>
+        <span id="stepper-progress-label">Step 1 of 6</span>
+      </div>
+    </aside>
+
+    <!-- right: form panel -->
+    <div class="modal-panel">
+      <button id="modal-close" class="modal-close" aria-label="Close">&times;</button>
+      <div class="mobile-progress"><div id="mobile-progress-fill" class="mobile-progress-fill"></div></div>
+
+      <form id="trip-form" novalidate>
+
+        <!-- STEP 1: TRIP INFO -->
+        <section class="step-panel active" data-panel="1">
+          <h3 class="panel-title">📍 Trip Information</h3>
+          <p class="panel-sub">The basics — where you went and what to call it.</p>
+
+          <div class="field-grid">
+            <div class="f-float"><input type="text" id="tripName" required placeholder=" "><label for="tripName">Trip Name</label></div>
+            <div class="f-float"><input type="text" id="destination" required placeholder=" "><label for="destination">Destination</label></div>
+            <div class="f-float"><input type="text" id="country" placeholder=" "><label for="country">Country</label></div>
+            <div class="f-float"><input type="text" id="state" placeholder=" "><label for="state">State</label></div>
+            <div class="f-float"><input type="text" id="city" placeholder=" "><label for="city">City</label></div>
+            <div class="f-float f-span2"><input type="text" id="fullAddress" placeholder=" "><label for="fullAddress">Full Address</label></div>
+          </div>
+
+          <label class="section-label">Category</label>
+          <div id="category-chips" class="chip-row" data-select="single" data-field="category">
+            <button type="button" class="chip" data-value="Beach">🏖 Beach</button>
+            <button type="button" class="chip" data-value="Hill Station">⛰ Hill Station</button>
+            <button type="button" class="chip" data-value="Temple">🛕 Temple</button>
+            <button type="button" class="chip" data-value="Waterfall">💧 Waterfall</button>
+            <button type="button" class="chip" data-value="Museum">🏛 Museum</button>
+            <button type="button" class="chip" data-value="Adventure">🧗 Adventure</button>
+            <button type="button" class="chip" data-value="Road Trip">🚗 Road Trip</button>
+            <button type="button" class="chip" data-value="Business">💼 Business</button>
+            <button type="button" class="chip" data-value="Family">👨‍👩‍👧 Family</button>
+          </div>
+
+          <div class="upload-grid">
+            <div class="upload-box" data-target="coverImage">
+              <input type="file" id="coverImage" accept="image/*" hidden>
+              <div class="upload-visual" id="coverImage-preview"><span class="up-ico">🖼</span><p>Cover Image<br><small>Click or drop</small></p></div>
+            </div>
+            <div class="upload-box" data-target="galleryImages">
+              <input type="file" id="galleryImages" accept="image/*" multiple hidden>
+              <div class="upload-visual" id="galleryImages-preview"><span class="up-ico">📷</span><p>Multiple Photos<br><small>Click or drop</small></p></div>
+            </div>
+            <div class="upload-box" data-target="tripVideo">
+              <input type="file" id="tripVideo" accept="video/*" hidden>
+              <div class="upload-visual" id="tripVideo-preview"><span class="up-ico">🎬</span><p>Video Upload<br><small>Click or drop</small></p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: TRAVEL DETAILS + TRAVELERS -->
+        <section class="step-panel" data-panel="2">
+          <h3 class="panel-title">📅 Travel Details</h3>
+          <div class="field-grid">
+            <div class="f-float"><input type="date" id="startDate" placeholder=" "><label for="startDate">Start Date</label></div>
+            <div class="f-float"><input type="date" id="endDate" placeholder=" "><label for="endDate">End Date</label></div>
+            <div class="f-float"><input type="number" id="numDays" placeholder=" " readonly><label for="numDays">Number of Days</label></div>
+            <div class="f-float"><input type="time" id="departureTime" placeholder=" "><label for="departureTime">Departure Time</label></div>
+            <div class="f-float"><input type="time" id="arrivalTime" placeholder=" "><label for="arrivalTime">Arrival Time</label></div>
+            <div class="f-float"><input type="number" id="distance" placeholder=" "><label for="distance">Distance Travelled (km)</label></div>
+            <div class="f-float f-span2"><input type="number" id="budget" placeholder=" "><label for="budget">Budget (₹)</label></div>
+          </div>
+
+          <label class="section-label">Transportation</label>
+          <div class="chip-row" data-select="single" data-field="transport">
+            <button type="button" class="chip" data-value="Car">🚗 Car</button>
+            <button type="button" class="chip" data-value="Bike">🏍 Bike</button>
+            <button type="button" class="chip" data-value="Train">🚆 Train</button>
+            <button type="button" class="chip" data-value="Flight">✈️ Flight</button>
+            <button type="button" class="chip" data-value="Bus">🚌 Bus</button>
+            <button type="button" class="chip" data-value="Ship">🛳 Ship</button>
+          </div>
+
+          <h3 class="panel-title panel-title-sm">👥 Travelers</h3>
+          <label class="section-label">Travel Type</label>
+          <div class="chip-row" data-select="single" data-field="travelType">
+            <button type="button" class="chip" data-value="Solo">🧍 Solo</button>
+            <button type="button" class="chip" data-value="Friends">🧑‍🤝‍🧑 Friends</button>
+            <button type="button" class="chip" data-value="Family">👨‍👩‍👧‍👦 Family</button>
+            <button type="button" class="chip" data-value="Couple">💑 Couple</button>
+          </div>
+          <div class="field-grid">
+            <div class="f-float"><input type="number" id="numTravelers" min="1" placeholder=" "><label for="numTravelers">Number of Travelers</label></div>
+            <div class="f-float"><input type="text" id="tagFriends" placeholder=" "><label for="tagFriends">Tag Friends (comma separated)</label></div>
+            <div class="f-float f-span2"><input type="text" id="emergencyContact" placeholder=" "><label for="emergencyContact">Emergency Contact</label></div>
+          </div>
+        </section>
+
+        <!-- STEP 3: WEATHER + RATINGS -->
+        <section class="step-panel" data-panel="3">
+          <h3 class="panel-title">🌤 Weather</h3>
+          <div class="field-grid">
+            <div class="f-float"><input type="text" id="temperature" placeholder=" "><label for="temperature">Temperature (°C)</label></div>
+            <div class="f-float"><input type="text" id="weatherCondition" placeholder=" "><label for="weatherCondition">Weather Condition</label></div>
+            <div class="f-float"><input type="text" id="humidity" placeholder=" "><label for="humidity">Humidity (%)</label></div>
+            <div class="f-float"><input type="time" id="sunrise" placeholder=" "><label for="sunrise">Sunrise</label></div>
+            <div class="f-float"><input type="time" id="sunset" placeholder=" "><label for="sunset">Sunset</label></div>
+          </div>
+
+          <h3 class="panel-title panel-title-sm">⭐ Ratings</h3>
+          <div class="rating-grid">
+            <div class="rating-row" data-field="placeRating"><span>Place</span><div class="stars" data-stars="5"></div></div>
+            <div class="rating-row" data-field="foodRatingStar"><span>Food</span><div class="stars" data-stars="5"></div></div>
+            <div class="rating-row" data-field="hotelRatingStar"><span>Hotel</span><div class="stars" data-stars="5"></div></div>
+            <div class="rating-row" data-field="experienceRating"><span>Experience</span><div class="stars" data-stars="5"></div></div>
+            <div class="rating-row" data-field="safetyRating"><span>Safety</span><div class="stars" data-stars="5"></div></div>
+          </div>
+        </section>
+
+        <!-- STEP 4: FOOD + ACCOMMODATION -->
+        <section class="step-panel" data-panel="4">
+          <h3 class="panel-title">🍽 Food Experience</h3>
+          <div class="field-grid">
+            <div class="f-float"><input type="text" id="bestFood" placeholder=" "><label for="bestFood">Best Food</label></div>
+            <div class="f-float"><input type="text" id="favRestaurant" placeholder=" "><label for="favRestaurant">Favorite Restaurant</label></div>
+            <div class="f-float f-span2"><input type="text" id="localDish" placeholder=" "><label for="localDish">Local Special Dish</label></div>
+          </div>
+          <div class="upload-box upload-box-wide" data-target="foodPhotos">
+            <input type="file" id="foodPhotos" accept="image/*" multiple hidden>
+            <div class="upload-visual" id="foodPhotos-preview"><span class="up-ico">🍜</span><p>Food Photos<br><small>Click or drop</small></p></div>
+          </div>
+
+          <h3 class="panel-title panel-title-sm">🏨 Accommodation</h3>
+          <div class="field-grid">
+            <div class="f-float"><input type="text" id="hotelName" placeholder=" "><label for="hotelName">Hotel Name</label></div>
+            <div class="f-float"><input type="text" id="hotelAddress" placeholder=" "><label for="hotelAddress">Hotel Address</label></div>
+            <div class="f-float"><input type="date" id="checkIn" placeholder=" "><label for="checkIn">Check-in Date</label></div>
+            <div class="f-float"><input type="date" id="checkOut" placeholder=" "><label for="checkOut">Check-out Date</label></div>
+          </div>
+          <div class="rating-row rating-row-single" data-field="hotelRating"><span>Hotel Rating</span><div class="stars" data-stars="5"></div></div>
+        </section>
+
+        <!-- STEP 5: EXPENSES + JOURNAL -->
+        <section class="step-panel" data-panel="5">
+          <h3 class="panel-title">💰 Expense Tracker</h3>
+          <div class="field-grid expense-grid">
+            <div class="f-float"><input type="number" id="costTravel" class="expense-input" placeholder=" "><label for="costTravel">Travel Cost</label></div>
+            <div class="f-float"><input type="number" id="costFood" class="expense-input" placeholder=" "><label for="costFood">Food Cost</label></div>
+            <div class="f-float"><input type="number" id="costHotel" class="expense-input" placeholder=" "><label for="costHotel">Hotel Cost</label></div>
+            <div class="f-float"><input type="number" id="costShopping" class="expense-input" placeholder=" "><label for="costShopping">Shopping Cost</label></div>
+            <div class="f-float"><input type="number" id="costActivities" class="expense-input" placeholder=" "><label for="costActivities">Activities Cost</label></div>
+            <div class="f-float"><input type="number" id="costOther" class="expense-input" placeholder=" "><label for="costOther">Other Expenses</label></div>
+          </div>
+          <div class="total-expense-card">
+            <span>Total Expense</span>
+            <strong id="totalExpense">₹0</strong>
+          </div>
+
+          <h3 class="panel-title panel-title-sm">📖 Travel Journal</h3>
+          <div class="field-grid">
+            <div class="f-float f-span2"><textarea id="shortSummary" rows="2" placeholder=" "></textarea><label for="shortSummary">Short Summary</label></div>
+            <div class="f-float f-span2"><textarea id="detailedStory" rows="4" placeholder=" "></textarea><label for="detailedStory">Detailed Story</label></div>
+            <div class="f-float"><textarea id="favMoment" rows="2" placeholder=" "></textarea><label for="favMoment">Favorite Moment</label></div>
+            <div class="f-float"><textarea id="funnyMoment" rows="2" placeholder=" "></textarea><label for="funnyMoment">Funny Moment</label></div>
+            <div class="f-float"><textarea id="emotionalMoment" rows="2" placeholder=" "></textarea><label for="emotionalMoment">Emotional Moment</label></div>
+            <div class="f-float"><textarea id="lessonsLearned" rows="2" placeholder=" "></textarea><label for="lessonsLearned">Lessons Learned</label></div>
+          </div>
+        </section>
+
+        <!-- STEP 6: MEMORIES + MOOD + ACHIEVEMENTS + TAGS + AI -->
+        <section class="step-panel" data-panel="6">
+          <h3 class="panel-title">🎵 Memories</h3>
+          <div class="upload-grid">
+            <div class="upload-box" data-target="memPhotos">
+              <input type="file" id="memPhotos" accept="image/*" multiple hidden>
+              <div class="upload-visual" id="memPhotos-preview"><span class="up-ico">📸</span><p>Photos</p></div>
+            </div>
+            <div class="upload-box" data-target="memVideos">
+              <input type="file" id="memVideos" accept="video/*" multiple hidden>
+              <div class="upload-visual" id="memVideos-preview"><span class="up-ico">🎥</span><p>Videos</p></div>
+            </div>
+            <div class="upload-box" data-target="memAudio">
+              <input type="file" id="memAudio" accept="audio/*" hidden>
+              <div class="upload-visual" id="memAudio-preview"><span class="up-ico">🎧</span><p>Audio</p></div>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="f-float"><input type="text" id="youtubeLink" placeholder=" "><label for="youtubeLink">YouTube Link</label></div>
+            <div class="f-float"><input type="text" id="mapsLocation" placeholder=" "><label for="mapsLocation">Google Maps Location</label></div>
+          </div>
+
+          <h3 class="panel-title panel-title-sm">😊 Mood</h3>
+          <div class="chip-row" data-select="multi" data-field="moods">
+            <button type="button" class="chip" data-value="Happy">😊 Happy</button>
+            <button type="button" class="chip" data-value="Excited">🤩 Excited</button>
+            <button type="button" class="chip" data-value="Relaxed">😌 Relaxed</button>
+            <button type="button" class="chip" data-value="Romantic">🥰 Romantic</button>
+            <button type="button" class="chip" data-value="Adventurous">🤠 Adventurous</button>
+            <button type="button" class="chip" data-value="Emotional">🥹 Emotional</button>
+            <button type="button" class="chip" data-value="Peaceful">🕊 Peaceful</button>
+          </div>
+
+          <h3 class="panel-title panel-title-sm">🔖 Tags</h3>
+          <div class="chip-row" data-select="multi" data-field="tags">
+            <button type="button" class="chip" data-value="Nature">🌿 Nature</button>
+            <button type="button" class="chip" data-value="Adventure">🧗 Adventure</button>
+            <button type="button" class="chip" data-value="Family">👪 Family</button>
+            <button type="button" class="chip" data-value="Friends">🧑‍🤝‍🧑 Friends</button>
+            <button type="button" class="chip" data-value="Solo">🧍 Solo</button>
+            <button type="button" class="chip" data-value="Food">🍜 Food</button>
+            <button type="button" class="chip" data-value="Beach">🏖 Beach</button>
+            <button type="button" class="chip" data-value="Mountains">⛰ Mountains</button>
+            <button type="button" class="chip" data-value="Historical">🏛 Historical</button>
+          </div>
+
+          <h3 class="panel-title panel-title-sm">🤖 AI Features</h3>
+          <p class="panel-sub">Generate a smart summary, caption, hashtags, mood detection, expense analysis and travel tips from what you've filled in so far.</p>
+          <button type="button" id="ai-generate-btn" class="btn-secondary">✨ Generate AI Insights</button>
+          <div id="ai-output" class="ai-output"></div>
+        </section>
+
+      </form>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-prev" class="btn-ghost" disabled>← Back</button>
+        <div class="footer-spacer"></div>
+        <button type="button" id="btn-next" class="btn-glow btn-glow-sm">Next →</button>
+        <button type="button" id="btn-save" class="btn-glow btn-glow-sm" style="display:none;">✓ Save Trip</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TRIP DETAIL MODAL ============ -->
+<div id="detail-modal" class="modal-backdrop">
+  <div class="detail-shell" id="detail-shell">
+    <button id="detail-close" class="modal-close" aria-label="Close">&times;</button>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<!-- ============ CONFIRM DELETE ============ -->
+<div id="confirm-modal" class="modal-backdrop">
+  <div class="confirm-box">
+    <h3>Delete this trip?</h3>
+    <p>This will permanently remove the trip and all its memories from your archive.</p>
+    <div class="confirm-actions">
+      <button id="confirm-cancel" class="btn-ghost">Cancel</button>
+      <button id="confirm-delete" class="btn-danger">Delete Trip</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success animation overlay -->
+<div id="success-overlay" class="success-overlay">
+  <div class="success-check">
+    <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none"/><path fill="none" d="M14 27l7 7 16-16"/></svg>
+  </div>
+  <p id="success-text">Trip Saved!</p>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="js/create-trip.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — TripVault</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="global-spinner" class="spinner-container">
+    <div class="spinner"></div>
+  </div>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo"><span class="logo-icon">🗺️</span> TripVault</a>
+      <nav>
+        <ul>
+          <li class="auth-only" style="display: none;"><a href="dashboard.html">Dashboard</a></li>
+          <li class="auth-only" style="display: none;"><a href="trips.html">Trips</a></li>
+          <li class="auth-only" style="display: none;"><a href="stats.html">Stats</a></li>
+          <li class="auth-only" style="display: none;"><a href="profile.html" class="active">Profile</a></li>
+          <li class="auth-only" style="display: none;"><a href="#" id="logout-btn">Logout</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="profile-box" style="max-width: 800px; padding: 0; overflow: hidden; border-radius: var(--radius); background-color: var(--white); box-shadow: var(--shadow);">
+      <!-- Cover Photo Banner -->
+      <div id="profile-cover-bg" style="height: 180px; background-color: var(--sand); background-size: cover; background-position: center; position: relative;">
+        <label for="profile-cover-input" style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.6); color: white; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.8rem; cursor: pointer; font-weight: 600;">📷 Change Cover</label>
+        <input type="file" id="profile-cover-input" style="display:none;" accept="image/*">
+      </div>
+
+      <div style="padding: 2.5rem; position: relative;">
+        <!-- Avatar and Display Names -->
+        <div class="profile-avatar-container" style="margin-top: -80px; text-align: left; align-items: flex-start; margin-bottom: 2rem;">
+          <img id="profile-avatar-img" class="profile-avatar" src="" alt="Avatar" style="width: 100px; height: 100px; border-radius: 50%; border: 4px solid var(--white); box-shadow: var(--shadow); object-fit: cover;">
+          <h2 id="profile-display-name" style="font-size: 1.8rem; margin-top: 0.5rem; color: var(--navy);">Explorer Name</h2>
+          <p id="profile-display-email" style="color: var(--text-light); font-size: 0.9rem;">explorer@tripvault.com</p>
+        </div>
+
+        <div id="error-message" style="display: none; background-color: #fce4e4; border: 1px solid #fcc2c2; color: #cc0000; padding: 0.75rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem;"></div>
+        <div id="success-message" style="display: none; background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 0.75rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem;"></div>
+
+        <!-- Tabs Headers -->
+        <div class="tab-headers">
+          <div class="tab-header active" data-tab="prof-bio">👤 Bio & Travel Goals</div>
+          <div class="tab-header" data-tab="prof-themes">🎨 Themes & Settings</div>
+          <div class="tab-header" data-tab="prof-security">🔒 Security & Sessions</div>
+          <div class="tab-header" data-tab="prof-backup">📥 Backup & Vault</div>
+        </div>
+
+        <!-- Form container wrapping sections -->
+        <form id="profile-form">
+          <!-- Tab 1: Bio & Goals -->
+          <div id="prof-bio" class="tab-panel active">
+            <div class="form-group">
+              <label for="profile-username">Username</label>
+              <input type="text" id="profile-username" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="profile-photo">Change Profile Photo</label>
+              <input type="file" id="profile-photo" class="form-control" accept="image/*">
+            </div>
+            <div class="form-group">
+              <label for="profile-bio">Bio</label>
+              <textarea id="profile-bio" class="form-control" placeholder="Write something about your adventures..."></textarea>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="profile-hometown">Home Town</label>
+                <input type="text" id="profile-hometown" class="form-control" placeholder="New York">
+              </div>
+              <div class="form-group">
+                <label for="profile-currentcity">Current City</label>
+                <input type="text" id="profile-currentcity" class="form-control" placeholder="Paris">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="profile-favdestination">Favorite Destination</label>
+              <input type="text" id="profile-favdestination" class="form-control" placeholder="Kyoto, Japan">
+            </div>
+
+            <div class="form-group">
+              <label for="profile-bucketlist">Bucket List (Comma separated)</label>
+              <input type="text" id="profile-bucketlist" class="form-control" placeholder="Climb Mt Fuji, Visit Colosseum, See Auroras">
+            </div>
+
+            <!-- Travel Goals Tracker progress bar -->
+            <div class="form-group" style="background-color: var(--cream); padding: 1.25rem; border-radius: var(--radius); border: 1px solid var(--light-gray);">
+              <label style="font-weight:700; margin-bottom: 0.5rem; display:block;">🎯 Travel Goals Tracker</label>
+              <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text-light); margin-bottom:0.25rem;">
+                <span>Completed Trips: <strong id="goals-current-count">0</strong></span>
+                <span>Annual Goal Target:</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr auto; gap: 1rem; align-items:center;">
+                <div style="background:var(--light-gray); height: 12px; border-radius: 6px; overflow:hidden; flex:1;">
+                  <div id="goals-progress-bar" style="background:var(--coral); width: 0%; height: 100%; transition: width 0.5s ease;"></div>
+                </div>
+                <input type="number" id="goals-target" class="form-control" style="width: 80px; padding: 0.3rem 0.5rem; height: 32px;" value="10" min="1">
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Themes & Settings -->
+          <div id="prof-themes" class="tab-panel">
+            <div class="form-group">
+              <label for="profile-theme-select">Custom UI Palette Preset</label>
+              <select id="profile-theme-select" class="form-control">
+                <option value="theme-coral">🧡 Coral Sunrise (Default)</option>
+                <option value="theme-ocean">💙 Ocean Breeze</option>
+                <option value="theme-forest">💚 Forest Green</option>
+                <option value="theme-desert">💛 Warm Desert</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--light-gray); padding-bottom: 1rem;">
+              <label for="dark-mode-toggle" style="margin-bottom: 0; font-weight:600;">Enable Dark Mode</label>
+              <input type="checkbox" id="dark-mode-toggle" style="width: 22px; height: 22px; cursor: pointer;">
+            </div>
+
+            <div class="form-group" style="margin-top:1.5rem; display: flex; align-items: center; justify-content: space-between;">
+              <label for="privacy-public" style="margin-bottom: 0; font-weight:600;">Make Profile Public</label>
+              <input type="checkbox" id="privacy-public" style="width: 22px; height: 22px; cursor: pointer;" checked>
+            </div>
+            
+            <div class="form-group" style="display: flex; align-items: center; justify-content: space-between;">
+              <label for="notif-anniv" style="margin-bottom: 0; font-weight:600;">Email Anniversary Reminders</label>
+              <input type="checkbox" id="notif-anniv" style="width: 22px; height: 22px; cursor: pointer;" checked>
+            </div>
+          </div>
+
+          <!-- Tab 3: Security & Session Logs -->
+          <div id="prof-security" class="tab-panel">
+            <h3 style="font-size:1.25rem; margin-bottom:0.5rem; color:var(--navy);">Active Sessions log</h3>
+            <p style="color:var(--text-light); font-size:0.8rem; margin-bottom:1rem;">Inspect devices currently signed into your vault.</p>
+            <table class="security-table">
+              <thead>
+                <tr>
+                  <th>Sign In Date</th>
+                  <th>Device / Browser Agent</th>
+                  <th>IP Address</th>
+                </tr>
+              </thead>
+              <tbody id="session-logs-list">
+                <!-- Log entries loaded dynamically -->
+              </tbody>
+            </table>
+
+            <button type="button" id="logout-devices-btn" class="btn btn-secondary" style="margin-top:1.5rem; font-size:0.85rem; padding:0.5rem 1rem;">Disconnect other devices</button>
+          </div>
+
+          <!-- Tab 4: Backup & Vault -->
+          <div id="prof-backup" class="tab-panel">
+            <!-- Private Vault -->
+            <div style="background-color: var(--cream); border:1px dashed var(--gray); padding: 1.5rem; border-radius: var(--radius); margin-bottom: 2rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <h4 style="margin:0; font-size:1.1rem; color:var(--navy);">🛡️ Private Vault Passcode Lock (Premium)</h4>
+                  <p style="color:var(--text-light); margin:0.2rem 0 0 0; font-size:0.8rem;">Enforce passcode verification before opening detail stories.</p>
+                </div>
+                <input type="checkbox" id="vault-passcode-toggle" style="width: 22px; height: 22px; cursor: pointer;">
+              </div>
+              <div id="vault-passcode-setup" style="display:none; margin-top: 1rem; border-top: 1px solid var(--light-gray); padding-top: 1rem;">
+                <label style="font-size:0.85rem; font-weight:600;">Setup 4-Digit Passcode Pin:</label>
+                <input type="password" id="vault-pin-val" class="form-control" style="width: 120px; font-size:1.2rem; letter-spacing:0.5rem; text-align:center; margin-top:0.5rem;" maxlength="4" placeholder="••••">
+              </div>
+            </div>
+
+            <!-- Backup utilities -->
+            <h3 style="font-size:1.25rem; margin-bottom:0.5rem;">📥 Backup & Restore Data engine</h3>
+            <p style="color:var(--text-light); font-size:0.85rem; margin-bottom:1.5rem;">Download a JSON snapshot file of all your trips, memories, and profile configurations, or restore them anytime.</p>
+            
+            <div style="display:flex; gap:1rem;">
+              <button type="button" id="backup-download-btn" class="btn btn-primary">📥 Download Backup JSON</button>
+              <button type="button" id="backup-restore-trigger" class="btn btn-secondary">📤 Upload & Restore File</button>
+              <input type="file" id="backup-restore-file" style="display:none;" accept=".json">
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 3rem; border-top: 1px solid var(--light-gray); padding-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary" style="padding: 0.8rem 2rem;">Save Profile Configuration</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 TripVault. All rights reserved.</p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

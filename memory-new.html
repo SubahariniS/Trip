@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log Memory — TripVault</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="global-spinner" class="spinner-container">
+    <div class="spinner"></div>
+  </div>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo"><span class="logo-icon">🗺️</span> TripVault</a>
+      <nav>
+        <ul>
+          <li class="auth-only" style="display: none;"><a href="dashboard.html">Dashboard</a></li>
+          <li class="auth-only" style="display: none;"><a href="trips.html" class="active">Trips</a></li>
+          <li class="auth-only" style="display: none;"><a href="stats.html">Stats</a></li>
+          <li class="auth-only" style="display: none;">
+            <a href="profile.html" style="display: flex; align-items: center; gap: 0.5rem;">
+              <img id="nav-profile-photo" class="profile-nav-img" src="" alt="Profile" style="display: none;">
+              Profile
+            </a>
+          </li>
+          <li class="auth-only" style="display: none;"><a href="#" id="logout-btn">Logout</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div style="max-width: 800px; margin: 0 auto;">
+      <h1 style="font-size: 2.5rem; color: var(--navy); margin-bottom: 0.5rem;">Log Travel Memory</h1>
+      <p style="color: var(--text-light); margin-bottom: 2.5rem;">Record a detailed log of your experiences, notes, and local spending.</p>
+
+      <form id="new-memory-form">
+        <!-- Tab Headers -->
+        <div class="tab-headers">
+          <div class="tab-header active" data-tab="tab-general">📍 Location & Visit</div>
+          <div class="tab-header" data-tab="tab-journal">✍️ Story & AI Assistant</div>
+          <div class="tab-header" data-tab="tab-media">📸 Media & Ratings</div>
+          <div class="tab-header" data-tab="tab-expenses">💰 Expenses & Capsule</div>
+        </div>
+
+        <!-- Tab 1: Location & Visit -->
+        <div id="tab-general" class="tab-panel active">
+          <div class="detail-section">
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--light-gray); padding-bottom: 0.5rem;">📍 Place & Visit Details</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="memory-trip">Link to Trip</label>
+                <select id="memory-trip" class="form-control" required>
+                  <option value="">-- Choose Trip --</option>
+                  <!-- Loaded dynamically -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="memory-place">Place Name</label>
+                <input type="text" id="memory-place" class="form-control" placeholder="e.g. Eiffel Tower, Paris" required>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="memory-date">Date Visited</label>
+                <input type="date" id="memory-date" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="memory-time">Visit Time</label>
+                <input type="time" id="memory-time" class="form-control" value="12:00">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="memory-duration">Visit Duration</label>
+                <input type="text" id="memory-duration" class="form-control" placeholder="e.g. 3 hours, 2 days">
+              </div>
+              <div class="form-group">
+                <label for="memory-category">Category</label>
+                <select id="memory-category" class="form-control">
+                  <option value="Beach">🏖️ Beach</option>
+                  <option value="Temple">🛕 Temple</option>
+                  <option value="Restaurant">🍜 Restaurant</option>
+                  <option value="Hotel">🏨 Hotel</option>
+                  <option value="Museum">🏛️ Museum</option>
+                  <option value="Waterfall">🌊 Waterfall</option>
+                  <option value="Mountain">🏔️ Mountain</option>
+                  <option value="Trekking">🥾 Trekking</option>
+                  <option value="Shopping">🛍️ Shopping</option>
+                  <option value="Festival">🎉 Festival</option>
+                  <option value="Adventure">🌋 Adventure</option>
+                  <option value="Park">🌳 Park</option>
+                  <option value="College">🏫 College</option>
+                  <option value="Office">🏢 Office</option>
+                  <option value="Event">🎫 Event</option>
+                  <option value="Custom">⚙️ Custom Category</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="memory-city">City</label>
+                <input type="text" id="memory-city" class="form-control" placeholder="Paris">
+              </div>
+              <div class="form-group">
+                <label for="memory-state">State / Province</label>
+                <input type="text" id="memory-state" class="form-control" placeholder="Île-de-France">
+              </div>
+              <div class="form-group">
+                <label for="memory-country">Country</label>
+                <input type="text" id="memory-country" class="form-control" placeholder="France">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="memory-address">Full Address / Street info</label>
+              <input type="text" id="memory-address" class="form-control" placeholder="Champ de Mars, 5 Avenue Anatole France">
+            </div>
+
+            <!-- Geolocation Coordinates -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem; align-items: flex-end;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="memory-lat">Latitude</label>
+                <input type="number" step="any" id="memory-lat" class="form-control" placeholder="48.8584">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="memory-lng">Longitude</label>
+                <input type="number" step="any" id="memory-lng" class="form-control" placeholder="2.2945">
+              </div>
+              <button type="button" id="geo-btn" class="btn btn-secondary" style="height: 43px;">📍 Auto-Detect</button>
+            </div>
+          </div>
+
+          <!-- Weather Info -->
+          <div class="detail-section">
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--light-gray); padding-bottom: 0.5rem;">🌤️ Weather Snapshot</h3>
+            <p style="color: var(--text-light); font-size: 0.85rem; margin-bottom: 1rem;">Leave blank to auto-detect weather for this place and date.</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="weather-temp">Temperature (°C)</label>
+                <input type="number" id="weather-temp" class="form-control" placeholder="e.g. 24">
+              </div>
+              <div class="form-group">
+                <label for="weather-humidity">Humidity (%)</label>
+                <input type="number" id="weather-humidity" class="form-control" placeholder="e.g. 60" min="0" max="100">
+              </div>
+              <div class="form-group">
+                <label for="weather-condition">Weather State</label>
+                <select id="weather-condition" class="form-control">
+                  <option value="">-- Auto Detect --</option>
+                  <option value="Sunny">☀️ Sunny</option>
+                  <option value="Cloudy">☁️ Cloudy</option>
+                  <option value="Rainy">🌧️ Rainy</option>
+                  <option value="Snowy">❄️ Snowy</option>
+                  <option value="Stormy">⛈️ Stormy</option>
+                  <option value="Foggy">🌫️ Foggy</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="weather-sun">Sunrise / Sunset</label>
+              <input type="text" id="weather-sun" class="form-control" placeholder="e.g. 05:40 AM / 06:45 PM">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Story & AI Assistant -->
+        <div id="tab-journal" class="tab-panel">
+          <div class="detail-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--light-gray); padding-bottom: 0.5rem;">
+              <h3 style="margin: 0;">✍️ Story Journal Prompts</h3>
+              <!-- AI Box -->
+              <div style="display: flex; gap: 0.5rem;">
+                <button type="button" id="ai-mood-btn" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; background-color: #e3f2fd; color: #0d47a1;">🧠 AI Mood</button>
+                <button type="button" id="ai-caption-btn" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; background-color: #f3e5f5; color: #4a148c;">✨ AI Caption</button>
+                <button type="button" id="ai-recommend-btn" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; background-color: #e8f5e9; color: #1b5e20;">🗺️ AI Recommendations</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="memory-notes">Main Travel Story / Notes</label>
+              <textarea id="memory-notes" class="form-control" placeholder="Write in detail about your experiences, thoughts, and reflections..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="memory-companions">Travel Companions (Comma separated)</label>
+              <input type="text" id="memory-companions" class="form-control" placeholder="e.g. John Doe, Sarah, Family">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="prompt-favorite">⭐ Favorite Moment</label>
+                <input type="text" id="prompt-favorite" class="form-control" placeholder="The single best moment of this visit...">
+              </div>
+              <div class="form-group">
+                <label for="prompt-funny">😂 Funny Moment</label>
+                <input type="text" id="prompt-funny" class="form-control" placeholder="What made you laugh?">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="prompt-emotional">❤️ Emotional/Meaningful Moment</label>
+                <input type="text" id="prompt-emotional" class="form-control" placeholder="What touched your heart?">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="prompt-surprise">😲 Biggest Surprise</label>
+                <input type="text" id="prompt-surprise" class="form-control" placeholder="What was unexpected?">
+              </div>
+              <div class="form-group">
+                <label for="prompt-lessons">💡 Lessons Learned</label>
+                <input type="text" id="prompt-lessons" class="form-control" placeholder="What did you learn?">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="prompt-quotes">💬 Famous Quotes / Sayings from this trip</label>
+                <input type="text" id="prompt-quotes" class="form-control" placeholder="e.g. 'Best sunset ever!' - Mark">
+              </div>
+              <div class="form-group">
+                <label for="prompt-plans">🔮 Future Plans for this place</label>
+                <input type="text" id="prompt-plans" class="form-control" placeholder="When will you return? What else will you do?">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Media & Ratings -->
+        <div id="tab-media" class="tab-panel">
+          <!-- Mood & Tags -->
+          <div class="detail-section">
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--light-gray); padding-bottom: 0.5rem;">🎭 Mood & Tags</h3>
+            
+            <div class="form-group">
+              <label>Mood of Traveler</label>
+              <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+                <label style="font-size: 1.75rem; cursor: pointer; padding: 0.3rem; border-radius: 8px; border: 2px solid var(--light-gray); display:flex; align-items:center; gap:0.2rem;">
+                  <input type="radio" name="mood" value="😊" checked style="transform: scale(1.2);"> 😊 Happy
+                </label>
+                <label style="font-size: 1.75rem; cursor: pointer; padding: 0.3rem; border-radius: 8px; border: 2px solid var(--light-gray); display:flex; align-items:center; gap:0.2rem;">
+                  <input type="radio" name="mood" value="🤩" style="transform: scale(1.2);"> 🤩 Excited
+                </label>
+                <label style="font-size: 1.75rem; cursor: pointer; padding: 0.3rem; border-radius: 8px; border: 2px solid var(--light-gray); display:flex; align-items:center; gap:0.2rem;">
+                  <input type="radio" name="mood" value="😌" style="transform: scale(1.2);"> 😌 Relaxed
+                </label>
+                <label style="font-size: 1.75rem; cursor: pointer; padding: 0.3rem; border-radius: 8px; border: 2px solid var(--light-gray); display:flex; align-items:center; gap:0.2rem;">
+                  <input type="radio" name="mood" value="😴" style="transform: scale(1.2);"> 😴 Nostalgic
+                </label>
+                <label style="font-size: 1.75rem; cursor: pointer; padding: 0.3rem; border-radius: 8px; border: 2px solid var(--light-gray); display:flex; align-items:center; gap:0.2rem;">
+                  <input type="radio" name="mood" value="😢" style="transform: scale(1.2);"> 😢 Emotional
+                </label>
+                <label style="font-size: 1.75rem; cursor: pointer; padding: 0.3rem; border-radius: 8px; border: 2px solid var(--light-gray); display:flex; align-items:center; gap:0.2rem;">
+                  <input type="radio" name="mood" value="🥳" style="transform: scale(1.2);"> 🥳 Grateful
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="memory-tags">Tags (Comma separated)</label>
+              <input type="text" id="memory-tags" class="form-control" placeholder="e.g. food, mountains, beach, history">
+            </div>
+          </div>
+
+          <!-- Multi Ratings -->
+          <div class="detail-section">
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--light-gray); padding-bottom: 0.5rem;">⭐ Place & Experience Ratings</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+              <div>
+                <label style="font-weight:600; font-size:0.9rem; margin-bottom:0.3rem; display:block;">🏰 Place & Views Rating</label>
+                <div class="rating-stars" data-metric="place">
+                  <span data-value="1">★</span><span data-value="2">★</span><span data-value="3">★</span><span data-value="4">★</span><span data-value="5">★</span>
+                </div>
+              </div>
+              <div>
+                <label style="font-weight:600; font-size:0.9rem; margin-bottom:0.3rem; display:block;">🍲 Food & Cuisine Rating</label>
+                <div class="rating-stars" data-metric="food">
+                  <span data-value="1">★</span><span data-value="2">★</span><span data-value="3">★</span><span data-value="4">★</span><span data-value="5">★</span>
+                </div>
+              </div>
+              <div>
+                <label style="font-weight:600; font-size:0.9rem; margin-bottom:0.3rem; display:block;">🛡️ Safety & Comfort Rating</label>
+                <div class="rating-stars" data-metric="safety">
+                  <span data-value="1">★</span><span data-value="2">★</span><span data-value="3">★</span><span data-value="4">★</span><span data-value="5">★</span>
+                </div>
+              </div>
+              <div>
+                <label style="font-weight:600; font-size:0.9rem; margin-bottom:0.3rem; display:block;">🧹 Cleanliness Rating</label>
+                <div class="rating-stars" data-metric="cleanliness">
+                  <span data-value="1">★</span><span data-value="2">★</span><span data-value="3">★</span><span data-value="4">★</span><span data-value="5">★</span>
+                </div>
+              </div>
+              <div>
+                <label style="font-weight:600; font-size:0.9rem; margin-bottom:0.3rem; display:block;">💁 Hospitality & Service Rating</label>
+                <div class="rating-stars" data-metric="service">
+                  <span data-value="1">★</span><span data-value="2">★</span><span data-value="3">★</span><span data-value="4">★</span><span data-value="5">★</span>
+                </div>
+              </div>
+              <div>
+                <label style="font-weight:600; font-size:0.9rem; margin-bottom:0.3rem; display:block;">🎯 Overall Experience Rating</label>
+                <div class="rating-stars" data-metric="overall">
+                  <span data-value="1" class="active">★</span><span data-value="2" class="active">★</span><span data-value="3" class="active">★</span><span data-value="4" class="active">★</span><span data-value="5" class="active">★</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Media uploads -->
+          <div class="detail-section">
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--light-gray); padding-bottom: 0.5rem;">📸 Media Attachment Box</h3>
+            
+            <div class="form-group">
+              <label>Upload Photos (Compressed automatically to fit browser storage)</label>
+              <div id="photo-dropzone" class="upload-dropzone">
+                <div class="upload-icon">📸</div>
+                <p>Drag & drop photos here or click to select</p>
+                <input type="file" id="photos-input" multiple accept="image/*" style="display:none;">
+              </div>
+              <div id="photos-preview" class="upload-preview-grid"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="media-url-input">Or Add Media by Direct URL (Image/Video, comma separated)</label>
+              <input type="text" id="media-url-input" class="form-control" placeholder="https://example.com/photo.jpg, https://example.com/clip.mp4">
+            </div>
+
+            <div class="form-group">
+              <label for="video-input">Upload Video Clip (Optional)</label>
+              <input type="file" id="video-input" class="form-control" accept="video/*">
+            </div>
+
+            <div class="form-group">
+              <label>Record Voice Diary</label>
+              <div class="voice-recorder-container">
+                <button type="button" id="record-btn" class="recorder-btn">🎤</button>
+                <div style="flex: 1;">
+                  <div id="record-status" class="recorder-status">Press mic to record story</div>
+                  <div id="record-timer" style="font-size: 0.85rem; color: var(--text-light); display: none;">00:00</div>
+                </div>
+                <audio id="audio-preview" controls style="display: none; max-width: 200px; height: 36px;"></audio>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Expenses & Capsule -->
+        <div id="tab-expenses" class="tab-panel">
+          <!-- Expense Logging -->
+          <div class="detail-section">
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--light-gray); padding-bottom: 0.5rem;">💰 Spend & Expenses Tracker</h3>
+            
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 0.5rem; align-items: flex-end; margin-bottom: 1.5rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="exp-name">Item Name</label>
+                <input type="text" id="exp-name" class="form-control" placeholder="Souvenirs">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="exp-cost">Total Cost ($)</label>
+                <input type="number" step="0.01" min="0" id="exp-cost" class="form-control" placeholder="40.00">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="exp-split">Per Person ($)</label>
+                <input type="number" step="0.01" min="0" id="exp-split" class="form-control" placeholder="20.00">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="exp-cat">Category</label>
+                <select id="exp-cat" class="form-control">
+                  <option value="Food">Food</option>
+                  <option value="Travel">Travel</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Hotel">Hotel</option>
+                  <option value="Fuel">Fuel</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Miscellaneous" selected>Miscellaneous</option>
+                </select>
+              </div>
+              <button type="button" id="add-exp-btn" class="btn btn-secondary" style="height: 43px;">Add</button>
+            </div>
+
+            <table id="expenses-table" class="expense-table" style="display: none;">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Cost</th>
+                  <th>Cost Per Person</th>
+                  <th>Category</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="expenses-list"></tbody>
+              <tfoot>
+                <tr style="font-weight: 700;">
+                  <td>Total Spend</td>
+                  <td id="expenses-total-val">$0.00</td>
+                  <td id="expenses-split-total-val">$0.00</td>
+                  <td></td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Time Capsule Lock -->
+          <div class="detail-section">
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--light-gray); padding-bottom: 0.5rem;">🔒 Time Capsule Locker</h3>
+            <p style="color: var(--text-light); font-size: 0.85rem; margin-bottom: 1rem;">Set an unlock date. This memory will remain locked and invisible until that day arrives!</p>
+            <div class="form-group">
+              <label for="capsule-date">Unlock Date (Leave blank to keep unlocked)</label>
+              <input type="date" id="capsule-date" class="form-control">
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit actions -->
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-bottom: 4rem;">
+          <button type="button" id="cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Memory Log</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 TripVault. All rights reserved.</p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/memory-new.js"></script>
+</body>
+</html>

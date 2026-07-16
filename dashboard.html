@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — TripVault</title>
+  <!-- Leaflet.js Map Assets -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="global-spinner" class="spinner-container">
+    <div class="spinner"></div>
+  </div>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo"><span class="logo-icon">🗺️</span> TripVault</a>
+      <nav>
+        <ul>
+          <li class="auth-only" style="display: none;"><a href="dashboard.html" class="active">Dashboard</a></li>
+          <li class="auth-only" style="display: none;"><a href="trips.html">Trips</a></li>
+          <li class="auth-only" style="display: none;"><a href="stats.html">Stats</a></li>
+          <li class="auth-only" style="display: none;">
+            <a href="profile.html" style="display: flex; align-items: center; gap: 0.5rem;">
+              <img id="nav-profile-photo" class="profile-nav-img" src="" alt="Profile" style="display: none;">
+              Profile
+            </a>
+          </li>
+          <!-- Notification Dropdown -->
+          <li class="auth-only" style="display: none; position: relative;">
+            <a href="#" id="notif-bell-btn">🔔 <span id="notif-count" style="display: none; background: var(--coral); color: white; border-radius: 50%; font-size: 0.65rem; padding: 0.15rem 0.35rem; font-weight: bold; vertical-align: middle;">0</span></a>
+            <div id="notif-dropdown" class="notif-dropdown"></div>
+          </li>
+          <li class="auth-only" style="display: none;"><a href="#" id="logout-btn">Logout</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h1 style="font-size: 2.5rem; color: var(--navy);">My Memories Vault</h1>
+        <p style="color: var(--text-light); margin-top: 0.25rem;">Relive your travel moments on a map or timeline</p>
+      </div>
+      
+      <!-- View Toggle -->
+      <div class="view-toggle">
+        <button id="timeline-view-btn" class="toggle-btn active">🕒 Timeline</button>
+        <button id="calendar-view-btn" class="toggle-btn">📅 Calendar</button>
+        <button id="map-view-btn" class="toggle-btn">🗺️ Map Explorer</button>
+      </div>
+    </div>
+
+    <!-- Smart Filter Drawer & Search Engine -->
+    <div class="filter-bar" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: flex-end;">
+      <div style="grid-column: span 2;">
+        <label style="font-size: 0.8rem; font-weight: 600;">Search Engine</label>
+        <input type="text" id="search-input" class="form-control" placeholder="Search by place, country, city, journal notes...">
+      </div>
+      <div>
+        <label style="font-size: 0.8rem; font-weight: 600;">Mood</label>
+        <select id="mood-filter" class="form-control">
+          <option value="">All Moods 🎭</option>
+          <option value="😊">😊 Happy</option>
+          <option value="🤩">🤩 Excited</option>
+          <option value="😌">😌 Relaxed</option>
+          <option value="😴">😴 Tired</option>
+          <option value="😢">😢 Sad</option>
+          <option value="🥳">🥳 Festive</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size: 0.8rem; font-weight: 600;">Category</label>
+        <select id="category-filter" class="form-control">
+          <option value="">All Categories 🏷️</option>
+          <option value="Beach">🏖️ Beach</option>
+          <option value="Temple">🛕 Temple</option>
+          <option value="Restaurant">🍜 Restaurant</option>
+          <option value="Hotel">🏨 Hotel</option>
+          <option value="Museum">🏛️ Museum</option>
+          <option value="Waterfall">🌊 Waterfall</option>
+          <option value="Mountain">🏔️ Mountain</option>
+          <option value="Trekking">🥾 Trekking</option>
+          <option value="Shopping">🛍️ Shopping</option>
+          <option value="Festival">🎉 Festival</option>
+          <option value="Adventure">🌋 Adventure</option>
+          <option value="Park">🌳 Park</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size: 0.8rem; font-weight: 600;">Companion</label>
+        <select id="companion-filter" class="form-control">
+          <option value="">All Companions 👥</option>
+          <!-- Loaded dynamically -->
+        </select>
+      </div>
+      <div>
+        <label style="font-size: 0.8rem; font-weight: 600;">Min Rating</label>
+        <select id="rating-filter" class="form-control">
+          <option value="">Any Rating ⭐</option>
+          <option value="5">⭐⭐⭐⭐⭐ 5 Star</option>
+          <option value="4">⭐⭐⭐⭐ 4+ Stars</option>
+          <option value="3">⭐⭐⭐ 3+ Stars</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+        <button id="reset-filters-btn" class="btn btn-secondary" style="padding: 0.8rem; flex: 1;">Reset</button>
+        <button id="random-memory-btn" class="btn btn-primary" style="padding: 0.8rem; flex: 1;" title="Random Memory Generator">🎲 Relive</button>
+      </div>
+    </div>
+
+    <!-- Anniversary Alert Banner -->
+    <div id="anniversary-banner" style="display: none; background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%); border: 1px solid #ffe8a1; padding: 1.5rem; border-radius: var(--radius); margin-bottom: 2rem; align-items: center; gap: 1rem; box-shadow: var(--shadow);">
+      <div style="font-size: 2.5rem;">🎉</div>
+      <div>
+        <h4 style="font-size: 1.15rem; color: #856404; margin-bottom: 0.25rem;">Memory Anniversary Alert!</h4>
+        <p id="anniversary-text" style="color: #856404; margin: 0; font-size: 0.9rem; font-weight: 500;"></p>
+      </div>
+    </div>
+
+    <!-- Time Capsules shelf -->
+    <div id="capsules-shelf" style="display: none; margin-bottom: 2.5rem;">
+      <h2 style="font-size: 1.8rem; margin-bottom: 1rem;">🔒 Time Capsules Shelf</h2>
+      <div id="capsules-grid" class="cards-grid" style="margin-top: 1rem;">
+        <!-- Capsules load here -->
+      </div>
+    </div>
+
+    <!-- Achievements & Badges Board -->
+    <div id="achievements-shelf" class="detail-section" style="margin-bottom: 2.5rem;">
+      <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">🏆 Achievements Board <span style="font-size: 0.95rem; color: var(--text-light); font-weight: normal;">(Unlock badges by exploring!)</span></h2>
+      <div id="badges-board-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+        <!-- Badges loaded dynamically -->
+      </div>
+    </div>
+
+    <!-- Timeline Layout -->
+    <div id="timeline-container" class="timeline-container">
+      <h2 style="font-size: 1.8rem; margin-bottom: 1rem;">🕒 Memory Timeline</h2>
+      
+      <!-- Group By View selector -->
+      <div style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem; align-items: center;">
+        <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-light);">Group By:</span>
+        <button id="group-none-btn" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">All</button>
+        <button id="group-year-btn" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Year</button>
+        <button id="group-month-btn" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Month</button>
+      </div>
+
+      <div id="memories-timeline" class="cards-grid">
+        <!-- Loaded dynamically -->
+      </div>
+      <!-- Empty state inside timeline -->
+      <div id="empty-dashboard-state" class="empty-state" style="display: none;">
+        <div class="empty-emoji">📸</div>
+        <h3>No travel logs found</h3>
+        <p>Try resetting filters or create a new memory inside a Trip to begin!</p>
+        <a href="trips.html" class="btn btn-primary">Go to Trips to Add Memory</a>
+      </div>
+    </div>
+
+    <!-- Calendar Layout -->
+    <div id="calendar-container" class="timeline-container" style="display: none;">
+      <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">📅 Travel Calendar Grid</h2>
+      <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 1.5rem;">Click highlighted days to relive logs written on that date.</p>
+      <div class="calendar-wrapper">
+        <div class="calendar-header">
+          <button id="cal-prev-btn" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;">&larr; Prev</button>
+          <h3 id="cal-month-year" style="font-family: var(--font-body); margin: 0; font-size: 1.3rem;">Month Year</h3>
+          <button id="cal-next-btn" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;">Next &rarr;</button>
+        </div>
+        <div class="calendar-grid" id="calendar-grid-cells">
+          <!-- Calendar cells loaded dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Map Layout -->
+    <div id="map-container" class="dashboard-map-container">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="font-size: 1.8rem;">🗺️ Map Explorer & Route Tracker</h2>
+        <div class="map-metrics-panel" id="map-metrics" style="margin: 0; padding: 0.5rem 1rem; font-size: 0.9rem;">
+          <div>🛣️ <strong>Route Distance:</strong> <span id="route-dist-val">0 km</span></div>
+          <div>🗺️ <strong>Countries:</strong> <span id="route-countries-val">0</span></div>
+        </div>
+      </div>
+      <div id="map"></div>
+    </div>
+
+    <!-- Polaroid Lightbox Overlay Modal (Random Memory) -->
+    <div id="polaroid-modal" class="modal">
+      <div class="modal-content" style="max-width: 420px; text-align: center; background-color: #faf6f0;">
+        <button class="modal-close" id="polaroid-close-btn">&times;</button>
+        <h3 style="font-family: var(--font-heading); margin-bottom: 1.5rem; color: #2c3e50;">✨ Shake to Relive! ✨</h3>
+        <div class="polaroid-frame" id="polaroid-container" style="cursor: pointer;">
+          <img id="polaroid-image" class="polaroid-img" src="" alt="Polaroid Memory preview">
+          <div class="polaroid-caption" id="polaroid-caption">A Beautiful Sight</div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-light); margin-top: 1.5rem; font-style: italic;">"Click polaroid to open details..."</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 TripVault. All rights reserved.</p>
+  </footer>
+
+  <!-- Leaflet.js CDN Script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
